@@ -114,7 +114,13 @@ function scroll(){ const c=$('#chat'); c.scrollTop=c.scrollHeight; }
 function add(from, text){
   const c=$('#chat'), last=history[history.length-1];
   if(!last || last.from!==from) c.appendChild(el('who '+(from==='lead'?'r':'l'), from==='lead'?'Lead (you)':'Bot (as Julian)'));
-  c.appendChild(el('msg '+from, text)); history.push({from, text}); scroll();
+  const m=el('msg '+from,'');
+  // Make web addresses tappable, like Instagram does.
+  text.split(/(https?:\/\/[^\s]+)/g).forEach(part=>{
+    if(/^https?:\/\//.test(part)){ const a=document.createElement('a'); a.href=part; a.textContent=part; a.target='_blank'; a.rel='noopener'; a.style.color='inherit'; a.style.textDecoration='underline'; m.appendChild(a); }
+    else if(part) m.appendChild(document.createTextNode(part));
+  });
+  c.appendChild(m); history.push({from, text}); scroll();
 }
 
 async function call(body){
