@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRT Guy — DM Bot Test</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  html,body{margin:0;height:100%;background:#fafafa;color:#0b0b0c;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .gate{max-width:380px;margin:18vh auto;padding:28px;border:1px solid #e7e7ea;border-radius:16px;background:#fff;text-align:center}
+  .gate h1{font-size:19px;margin:0 0 6px} .gate p{color:#5b5b63;font-size:13.5px;margin:0 0 16px}
+  input{font:inherit;font-size:15px;border:1px solid #d5d5da;border-radius:10px;padding:10px 12px;outline:0;background:#fff}
+  input:focus{border-color:#0b0b0c}
+  .btn{font:inherit;font-weight:700;font-size:14px;border:1px solid #0b0b0c;background:#0b0b0c;color:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+  .btn.ghost{background:#fff;color:#0b0b0c;border-color:#d5d5da}
+  .btn:disabled{opacity:.5;cursor:default}
+  .gate input,.gate .btn{width:100%;margin-bottom:10px}
+  .app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:#fff;border-left:1px solid #eee;border-right:1px solid #eee}
+  header{padding:14px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header b{font-size:15px;flex:1}
+  header input{width:120px;padding:7px 10px;font-size:13px}
+  .note{font-size:12px;color:#5b5b63;padding:8px 16px;background:#f5f5f6;border-bottom:1px solid #eee}
+  .chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px}
+  .msg{max-width:78%;padding:9px 13px;border-radius:18px;font-size:14.5px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+  .lead{align-self:flex-end;background:#3797f0;color:#fff;border-bottom-right-radius:6px}
+  .bot{align-self:flex-start;background:#efefef;border-bottom-left-radius:6px}
+  .who{font-size:10.5px;color:#8a8a93;margin:8px 4px 0}
+  .who.r{align-self:flex-end} .who.l{align-self:flex-start}
+  .handoff{align-self:stretch;border:1px solid #f0c36d;background:#fff8e6;border-radius:12px;padding:10px 12px;font-size:13px;margin:8px 0}
+  .handoff b{display:block;margin-bottom:3px}
+  .err{align-self:stretch;border:1px solid #f2b8b5;background:#fdecea;border-radius:12px;padding:10px 12px;font-size:13px}
+  .typing{align-self:flex-start;color:#8a8a93;font-size:13px;padding:4px 6px}
+  form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}
+  form input{flex:1}
+</style>
+</head>
+<body>
+<div id="gate" class="gate">
+  <h1>DM Bot — test chat</h1>
+  <p>Enter the Clients passcode. Nothing here is sent on Instagram.</p>
+  <input id="pc" type="password" placeholder="Passcode" autocomplete="current-password">
+  <button class="btn" id="pcBtn">Unlock</button>
+  <p id="pcErr" style="color:#c0392b" hidden>Wrong passcode.</p>
+</div>
+
+<div id="app" class="app" hidden>
+  <header>
+    <b>DM Bot test</b>
+    <input id="first" placeholder="Lead's first name" value="Mike">
+    <button class="btn ghost" id="reset" type="button">Start over</button>
+  </header>
+  <div class="note">You're the lead. Start by typing <b>Coach</b>. Test only: nothing is sent on Instagram, and each reply uses a little API credit.</div>
+  <div class="chat" id="chat"></div>
+  <form id="f"><input id="txt" placeholder="Message…" autocomplete="off"><button class="btn" id="send">Send</button></form>
+</div>
+
+<script>
+const W='https://trt-guy-onboarding.julianhierro.workers.dev/dm-bot';
+const LS='tg-clients-key';
+const $=s=>document.querySelector(s);
+let KEY='', history=[], busy=false, stopped=false;
+
+function el(cls, text){ const d=document.createElement('div'); d.className=cls; d.textContent=text; return d; }
+function scroll(){ const c=$('#chat'); c.scrollTop=c.scrollHeight; }
+function add(from, text){
+  const c=$('#chat'), last=history[history.length-1];
+  if(!last || last.from!==from) c.appendChild(el('who '+(from==='lead'?'r':'l'), from==='lead'?'Lead (you)':'Bot (as Julian)'));
+  c.appendChild(el('msg '+from, text)); history.push({from, text}); scroll();
+}
+
+async function call(body){
+  const r=await fetch(W,{method:'POST',headers:{'Content-Type':'application/json','X-CC-Key':KEY},body:JSON.stringify(body)});
+  if(r.status===401) throw new Error('unauthorized');
+  return r.json();
+}
+
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const t=$('#txt').value.trim(); if(!t||busy) return;
+  $('#txt').value=''; add('lead', t);
+  if(stopped) return;
+  busy=true; $('#send').disabled=true;
+  const typing=el('typing','Bot is typing…'); $('#chat').appendChild(typing); scroll();
+  try{
+    const res=await call({action:'sim', first:$('#first').value.trim(), history});
+    typing.remove();
+    if(res.error){ $('#chat').appendChild(el('err','Error: '+res.error)); }
+    else{
+      for(const m of (res.messages||[])){ await new Promise(r=>setTimeout(r,450)); add('bot', m); }
+      if(res.handoff){
+        stopped=true;
+        const h=document.createElement('div'); h.className='handoff';
+        h.innerHTML='<b>Handed off to Julian</b>'; h.appendChild(document.createTextNode(res.reason||''));
+        h.appendChild(el('', '')); h.lastChild.style.cssText='margin-top:6px;color:#8a6d1f';
+        h.lastChild.textContent='In the live bot, you would get a Slack ping here and the bot would stay out of this chat.';
+        $('#chat').appendChild(h);
+      }
+    }
+  }catch(err){ typing.remove(); $('#chat').appendChild(el('err', err.message==='unauthorized'?'Passcode no longer valid, reload the page.':'Network error: '+err.message)); }
+  busy=false; $('#send').disabled=false; scroll(); $('#txt').focus();
+};
+$('#reset').onclick=()=>{ history=[]; stopped=false; $('#chat').innerHTML=''; $('#txt').focus(); };
+
+async function unlock(pc){
+  KEY=pc;
+  const r=await call({action:'script_get'});
+  if(!r.script) throw new Error('no script');
+  try{ localStorage.setItem(LS,pc); }catch(e){}
+  $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus();
+}
+$('#pcBtn').onclick=()=>unlock($('#pc').value.trim()).catch(()=>{ $('#pcErr').hidden=false; });
+$('#pc').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pcBtn').click(); });
+(function(){ let k=''; try{ k=localStorage.getItem(LS)||''; }catch(e){} if(k) unlock(k).catch(()=>{}); })();
+</script>
+</body>
+</html>
