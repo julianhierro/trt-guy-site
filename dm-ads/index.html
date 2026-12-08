@@ -35,11 +35,6 @@
   input{background:#fff;border:1px solid var(--line-bright);border-radius:8px;color:var(--fg);
     font:inherit;font-size:14px;padding:8px 10px;outline:0}
   input:focus{border-color:var(--accent)}
-  .gate{max-width:400px;margin:16vh auto;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:center}
-  .gate h1{font-size:20px;margin:0 0 4px}
-  .gate p{color:var(--muted);font-size:13.5px;margin:0 0 16px}
-  .gate input{width:100%;text-align:center;margin-bottom:10px}
-  .gate .btn{width:100%;background:var(--accent);color:#fff;border-color:var(--accent);padding:12px}
   .ranges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:6px 0 22px}
   .stat{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:15px 17px}
@@ -77,15 +72,7 @@
 </style>
 </head>
 <body>
-<div id="gate" class="gate">
-  <h1>TRT Guy — DM Ads</h1>
-  <p>Enter the passcode.</p>
-  <input id="pc" type="password" placeholder="Passcode" autocomplete="current-password">
-  <button class="btn" id="pcBtn">Unlock</button>
-  <p id="pcErr" style="color:#c0392b;min-height:16px" hidden>Wrong passcode.</p>
-</div>
-
-<div id="app" hidden>
+<div id="app">
 <header class="topbar">
   <a class="brand" href="/control/"><span class="dot"></span>TRT-GUY<span class="slash">/</span>100 MG/WEEK DM ADS</a>
   <div class="ranges">
@@ -106,7 +93,7 @@
   <p class="hint">Type straight into the table. It saves on its own. Booked = calls booked that day; the rest are the calls that happened that day.</p>
   <div class="wrap-scroll"><table>
     <thead><tr>
-      <th>Date</th><th>Ad spend</th><th>Booked</th><th>Taken</th><th>No‑shows</th><th>No close</th><th>Disqualified</th><th>$ / booked</th><th class="l">Notes</th>
+      <th>Date</th><th>Ad spend</th><th>Booked</th><th>Taken</th><th>No‑shows</th><th>No close</th><th>Disqualified</th><th>Closed</th><th>$ / booked</th><th class="l">Notes</th>
     </tr></thead>
     <tbody id="rows"></tbody>
     <tfoot><tr id="foot"></tr></tfoot>
@@ -117,9 +104,8 @@
 <script>
 const WORKER='https://trt-guy-onboarding.julianhierro.workers.dev';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const LS='tg-funnel-key'; // same passcode as the Funnel page, so one unlock covers both
-const F=['ad_spend','booked','taken','no_show','no_close','disqualified'];
-let KEY='', DAYS=30, ROWS=[];
+const F=['ad_spend','booked','taken','no_show','no_close','disqualified','closed'];
+let DAYS=30, ROWS=[];
 const timers={};
 
 function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),1500); }
@@ -132,8 +118,7 @@ function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0
 function fmtDay(d){ const [y,m,dd]=d.split('-'); return new Date(+y,+m-1,+dd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
 
 async function api(path, opts={}){
-  const r=await fetch(WORKER+path,{...opts,headers:{'Content-Type':'application/json','X-CC-Key':KEY}});
-  if(r.status===401) throw new Error('unauthorized');
+  const r=await fetch(WORKER+path,{...opts,headers:{'Content-Type':'application/json'}});
   const j=await r.json().catch(()=>({error:'bad response'}));
   if(j && j.error) throw new Error(j.error);
   return j;
@@ -160,19 +145,22 @@ function renderSummary(){
     ['No-shows', num(s.no_show), pct(s.no_show,s.booked)+' of booked'],
     ['No close', num(s.no_close), pct(s.no_close,s.taken)+' of taken'],
     ['Disqualified', num(s.disqualified), pct(s.disqualified,s.taken)+' of taken'],
+    ['Closed', num(s.closed), pct(s.closed,s.taken)+' close rate'],
+    ['Cost per client', per(s.ad_spend,s.closed), pct(s.closed,s.booked)+' of booked calls closed'],
   ];
   $('#stats').innerHTML=cards.map(c=>`<div class="stat"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="sub">${c[2]}</div></div>`).join('');
 
   const steps=[['Booked',s.booked,'',''],['Taken',s.taken,'',pct(s.taken,s.booked)+' show'],
     ['No-shows',s.no_show,'soft',pct(s.no_show,s.booked)],['No close',s.no_close,'soft',pct(s.no_close,s.taken)],
-    ['Disqualified',s.disqualified,'soft',pct(s.disqualified,s.taken)]];
+    ['Disqualified',s.disqualified,'soft',pct(s.disqualified,s.taken)],
+    ['Closed',s.closed,'',pct(s.closed,s.taken)+' close']];
   const max=Math.max(1,...steps.map(x=>x[1]));
   $('#funnel').innerHTML=steps.map(x=>`<div class="frow"><div class="lab">${x[0]}</div>
     <div class="track"><div class="fill ${x[2]}" style="width:${Math.round(x[1]/max*100)}%"></div></div>
     <div class="num"><b>${num(x[1])}</b> <span>${x[3]}</span></div></div>`).join('');
 
   $('#foot').innerHTML=`<td>Total</td><td>${money(s.ad_spend)}</td><td>${num(s.booked)}</td><td>${num(s.taken)}</td>
-    <td>${num(s.no_show)}</td><td>${num(s.no_close)}</td><td>${num(s.disqualified)}</td><td>${per(s.ad_spend,s.booked)}</td><td></td>`;
+    <td>${num(s.no_show)}</td><td>${num(s.no_close)}</td><td>${num(s.disqualified)}</td><td>${num(s.closed)}</td><td>${per(s.ad_spend,s.booked)}</td><td></td>`;
   ROWS.forEach(r=>{ const c=document.querySelector(`[data-cpb="${r.day}"]`); if(c) c.textContent=per(r.ad_spend,r.booked); });
 }
 
@@ -202,14 +190,7 @@ function queueSave(r){
 
 $$('[data-days]').forEach(b=>{ b.onclick=()=>{ DAYS=+b.dataset.days; $$('[data-days]').forEach(x=>x.classList.toggle('on',x===b)); load().catch(e=>toast(e.message)); }; });
 
-async function unlock(pc){
-  KEY=pc; await load();
-  try{ localStorage.setItem(LS,pc); }catch(e){}
-  $('#gate').hidden=true; $('#app').hidden=false;
-}
-$('#pcBtn').onclick=()=>{ unlock($('#pc').value.trim()).catch(()=>{ $('#pcErr').hidden=false; }); };
-$('#pc').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pcBtn').click(); });
-(function(){ let k=''; try{ k=localStorage.getItem(LS)||''; }catch(e){} if(k) unlock(k).catch(()=>{ try{localStorage.removeItem(LS);}catch(e){} }); })();
+load().catch(e=>toast('Could not load: '+e.message));
 </script>
 </body>
 </html>
