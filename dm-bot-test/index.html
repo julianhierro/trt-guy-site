@@ -51,6 +51,11 @@
   .known .acts{display:flex;gap:10px;margin-top:6px} .known .acts button{font:inherit;font-size:12px;font-weight:700;background:none;border:0;cursor:pointer;padding:0;color:#3797f0}
   .known .acts button.del{color:#c0392b}
   .empty{color:#8a8a93;font-size:13.5px;padding:8px 0}
+  .live{padding:10px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+  .live b{font-size:13px} .live .seg{flex:1;min-width:240px} .live .seg button{padding:7px;font-size:12.5px}
+  .live .seg button.on[data-v="on"]{background:#1f8a3b;border-color:#1f8a3b}
+  .live .seg button.on[data-v="test"]{background:#b7791f;border-color:#b7791f}
+  .live a{font-size:12.5px;color:#3797f0;cursor:pointer}
   form input{flex:1}
 </style>
 </head>
@@ -71,6 +76,10 @@
     <button class="btn ghost" id="knowsBtn" type="button">What it knows</button>
     <button class="btn ghost" id="reset" type="button">Start over</button>
   </header>
+  <div class="live"><b>Live on Instagram:</b>
+    <div class="seg" id="liveSeg"><button type="button" data-v="off">Off</button><button type="button" data-v="test">Test (tagged only)</button><button type="button" data-v="on">On</button></div>
+    <a id="logBtn">Activity</a>
+  </div>
   <div class="note">You're the lead. Start by typing <b>Coach</b>. Bot got it wrong or handed off? Hit <b>Teach</b> and give it your answer. Test only: nothing is sent on Instagram.</div>
   <div class="chat" id="chat"></div>
   <form id="f"><input id="txt" placeholder="Message…" autocomplete="off"><button class="btn" id="send">Send</button></form>
@@ -94,6 +103,13 @@
   <p class="sub">Questions the bot stopped on because it didn't know the answer. Teach it once and it knows from then on.</p>
   <div id="pendList"></div>
   <div class="row"><button class="btn ghost" id="pClose" type="button">Close</button></div>
+</div></div>
+
+<div class="sheet" id="logSheet" hidden><div class="card">
+  <h2>Live activity</h2>
+  <p class="sub">What the bot did on real Instagram chats, newest first.</p>
+  <div id="logList"></div>
+  <div class="row"><button class="btn ghost" id="lClose" type="button">Close</button></div>
 </div></div>
 
 <div class="sheet" id="knowsSheet" hidden><div class="card">
@@ -222,6 +238,21 @@ function renderKnows(items){
 }
 $('#knowsBtn').onclick=async()=>{ $('#knowsSheet').hidden=false; $('#knowsList').innerHTML='<div class="empty">Loading…</div>'; try{ renderKnows((await call({action:'taught_list'})).items||[]); }catch(e){ $('#knowsList').textContent='Could not load.'; } };
 $('#kClose').onclick=()=>{ $('#knowsSheet').hidden=true; };
+function paintLive(mode){ document.querySelectorAll('#liveSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===mode)); }
+async function loadLive(){ try{ const r=await call({action:'live_get'}); paintLive(r.mode); return r; }catch(e){ return null; } }
+document.querySelectorAll('#liveSeg button').forEach(b=>b.onclick=async()=>{
+  const v=b.dataset.v;
+  if(v==='on' && !confirm('Turn the bot ON for every new "Coach" DM on Instagram?')) return;
+  const r=await call({action:'live_set',mode:v}); paintLive(r.mode);
+});
+$('#logBtn').onclick=async()=>{
+  $('#logSheet').hidden=false; const L=$('#logList'); L.innerHTML='<div class="empty">Loading…</div>';
+  const r=await loadLive(); L.innerHTML='';
+  const items=(r&&r.log)||[]; if(!items.length){ L.appendChild(el('empty','Nothing yet.')); return; }
+  items.forEach(it=>{ const d=el('known',''); d.appendChild(el('q', new Date(it.at).toLocaleString()+(it.who?' · '+it.who:''))); d.appendChild(el('a', it.did)); if(it.text) d.appendChild(el('t', it.text)); L.appendChild(d); });
+};
+$('#lClose').onclick=()=>{ $('#logSheet').hidden=true; };
+
 async function refreshPendingCount(){ try{ const r=await call({action:'pending_list'}); $('#pendN').textContent=(r.items||[]).length; return r.items||[]; }catch(e){ return []; } }
 function renderPending(items){
   const L=$('#pendList'); L.innerHTML='';
@@ -245,6 +276,7 @@ async function unlock(pc){
   if(!r.script) throw new Error('no script');
   try{ localStorage.setItem(LS,pc); }catch(e){}
   $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus();
+  loadLive();
   const items=await refreshPendingCount();
   // Opened from a Telegram "Teach it" link: jump straight to that question.
   const tid=new URLSearchParams(location.search).get('teach');
