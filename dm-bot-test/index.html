@@ -230,7 +230,16 @@ async function unlock(pc){
   const r=await call({action:'script_get'});
   if(!r.script) throw new Error('no script');
   try{ localStorage.setItem(LS,pc); }catch(e){}
-  $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus(); refreshPendingCount();
+  $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus();
+  const items=await refreshPendingCount();
+  // Opened from a Telegram "Teach it" link: jump straight to that question.
+  const tid=new URLSearchParams(location.search).get('teach');
+  if(tid){
+    window.history.replaceState(null,'',location.pathname);
+    const it=items.find(x=>x.id===tid);
+    if(it) openTeach(it.when,null,it.id);
+    else { $('#pendSheet').hidden=false; renderPending(items); }
+  }
 }
 $('#pcBtn').onclick=()=>unlock($('#pc').value.trim()).catch(()=>{ $('#pcErr').hidden=false; });
 $('#pc').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pcBtn').click(); });
