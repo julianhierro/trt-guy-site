@@ -67,6 +67,7 @@
   <header>
     <b>DM Bot test</b>
     <input id="first" placeholder="Lead's first name" value="Mike">
+    <button class="btn ghost" id="pendBtn" type="button">Needs training (<span id="pendN">0</span>)</button>
     <button class="btn ghost" id="knowsBtn" type="button">What it knows</button>
     <button class="btn ghost" id="reset" type="button">Start over</button>
   </header>
@@ -86,6 +87,13 @@
   <div class="seg" id="tThen"><button type="button" data-v="continue" class="on">Keep going with the script</button><button type="button" data-v="handoff">Hand off to me</button></div>
   <p id="tErr" style="color:#c0392b;font-size:13px" hidden></p>
   <div class="row"><button class="btn ghost" id="tCancel" type="button">Cancel</button><button class="btn" id="tSave" type="button">Save</button></div>
+</div></div>
+
+<div class="sheet" id="pendSheet" hidden><div class="card">
+  <h2>Needs training</h2>
+  <p class="sub">Questions the bot stopped on because it didn't know the answer. Teach it once and it knows from then on.</p>
+  <div id="pendList"></div>
+  <div class="row"><button class="btn ghost" id="pClose" type="button">Close</button></div>
 </div></div>
 
 <div class="sheet" id="knowsSheet" hidden><div class="card">
@@ -115,11 +123,9 @@ async function call(body){
   return r.json();
 }
 
-$('#f').onsubmit=async e=>{
-  e.preventDefault();
-  const t=$('#txt').value.trim(); if(!t||busy) return;
-  $('#txt').value=''; add('lead', t);
-  if(stopped) return;
+let pausedPending=null; // the needs-training question this chat is waiting on
+async function botTurn(){
+  const lastLead=[...history].reverse().find(h=>h.from==='lead'); const t=lastLead?lastLead.text:'';
   busy=true; $('#send').disabled=true;
   const typing=el('typing','Bot is typing…'); $('#chat').appendChild(typing); scroll();
   try{
@@ -129,26 +135,40 @@ $('#f').onsubmit=async e=>{
     else{
       for(const m of (res.messages||[])){ await new Promise(r=>setTimeout(r,450)); add('bot', m); }
       if((res.messages||[]).length && !res.handoff){ const b=el('teach','Wrong answer? Teach'); b.onclick=()=>openTeach(t); $('#chat').appendChild(b); }
-      if(res.handoff){
+      if(res.handoff && res.handoff_type==='training'){
+        stopped=true; pausedPending=res.pendingId||null;
+        const h=document.createElement('div'); h.className='handoff'; h.style.cssText='border-color:#9cc7f5;background:#eef6fe';
+        h.innerHTML='<b>The bot doesn\'t know this one yet. Chat paused.</b>'; h.appendChild(document.createTextNode(res.reason||''));
+        h.appendChild(el('','')); h.lastChild.style.cssText='margin-top:6px;color:#3a6a9c';
+        h.lastChild.textContent='It sent the lead nothing and is waiting for you. Teach it, and it picks the chat back up with your answer.';
+        const tb=el('teach','Teach it now'); tb.onclick=()=>openTeach(t,null,pausedPending); h.appendChild(tb);
+        $('#chat').appendChild(h); refreshPendingCount();
+      } else if(res.handoff){
         stopped=true;
         const h=document.createElement('div'); h.className='handoff';
         h.innerHTML='<b>Handed off to Julian</b>'; h.appendChild(document.createTextNode(res.reason||''));
-        h.appendChild(el('', '')); h.lastChild.style.cssText='margin-top:6px;color:#8a6d1f';
-        h.lastChild.textContent='In the live bot, you would get a Slack ping here and the bot would stay out of this chat.';
-        const tb=el('teach','Teach it how to answer this'); tb.onclick=()=>openTeach(t); h.appendChild(tb);
+        h.appendChild(el('','')); h.lastChild.style.cssText='margin-top:6px;color:#8a6d1f';
+        h.lastChild.textContent='This is one the script always gives to you. In the live bot, you would get a ping and the bot would stay out of this chat.';
         $('#chat').appendChild(h);
       }
     }
   }catch(err){ typing.remove(); $('#chat').appendChild(el('err', err.message==='unauthorized'?'Passcode no longer valid, reload the page.':'Network error: '+err.message)); }
   busy=false; $('#send').disabled=false; scroll(); $('#txt').focus();
+}
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const t=$('#txt').value.trim(); if(!t||busy) return;
+  $('#txt').value=''; add('lead', t);
+  if(stopped) return;
+  botTurn();
 };
-$('#reset').onclick=()=>{ history=[]; stopped=false; $('#chat').innerHTML=''; $('#txt').focus(); };
+$('#reset').onclick=()=>{ history=[]; stopped=false; pausedPending=null; $('#chat').innerHTML=''; $('#txt').focus(); };
 
-let editing=null, thenVal='continue';
+let editing=null, thenVal='continue', teachPending=null;
 function setThen(v){ thenVal=v; document.querySelectorAll('#tThen button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 document.querySelectorAll('#tThen button').forEach(b=>b.onclick=()=>setThen(b.dataset.v));
-function openTeach(when, item){
-  editing=item||null;
+function openTeach(when, item, pendingId){
+  editing=item||null; teachPending=pendingId||null;
   $('#tWhen').value=item? item.when : (when||'');
   $('#tReply').value=item? item.reply.join('\n\n') : '';
   setThen(item? item.then : 'continue');
@@ -161,11 +181,14 @@ $('#tSave').onclick=async()=>{
   if(!when||!reply.length){ $('#tErr').textContent='Fill in both boxes.'; $('#tErr').hidden=false; return; }
   $('#tSave').disabled=true;
   try{
-    const r=await call({action:'taught_save', item:{id:editing&&editing.id, when, reply, then:thenVal}});
+    const r=await call({action:'taught_save', item:{id:editing&&editing.id, when, reply, then:thenVal}, pendingId:teachPending});
     if(r.error) throw new Error(r.error);
-    $('#teachSheet').hidden=true; renderKnows(r.items);
+    $('#teachSheet').hidden=true; renderKnows(r.items); refreshPendingCount();
+    const resume = teachPending && teachPending===pausedPending;
     const n=el('handoff',''); n.style.cssText='border-color:#b7dfb9;background:#eefaef';
-    n.textContent='Saved. Press "Start over" and try it, or keep chatting.'; $('#chat').appendChild(n); scroll();
+    n.textContent= resume ? 'Saved. Picking the chat back up…' : 'Saved. Press "Start over" and try it, or keep chatting.';
+    $('#chat').appendChild(n); scroll();
+    if(resume){ stopped=false; pausedPending=null; botTurn(); }
   }catch(e){ $('#tErr').textContent='Could not save: '+e.message; $('#tErr').hidden=false; }
   $('#tSave').disabled=false;
 };
@@ -185,13 +208,29 @@ function renderKnows(items){
 }
 $('#knowsBtn').onclick=async()=>{ $('#knowsSheet').hidden=false; $('#knowsList').innerHTML='<div class="empty">Loading…</div>'; try{ renderKnows((await call({action:'taught_list'})).items||[]); }catch(e){ $('#knowsList').textContent='Could not load.'; } };
 $('#kClose').onclick=()=>{ $('#knowsSheet').hidden=true; };
+async function refreshPendingCount(){ try{ const r=await call({action:'pending_list'}); $('#pendN').textContent=(r.items||[]).length; return r.items||[]; }catch(e){ return []; } }
+function renderPending(items){
+  const L=$('#pendList'); L.innerHTML='';
+  if(!items.length){ L.appendChild(el('empty','Nothing waiting. Nice.')); return; }
+  items.slice().reverse().forEach(it=>{
+    const d=el('known',''); d.appendChild(el('q', new Date(it.at).toLocaleString()+(it.first?' · '+it.first:'')));
+    d.appendChild(el('a','“'+it.when+'”')); if(it.reason) d.appendChild(el('t', it.reason));
+    const a=el('acts','');
+    a.appendChild(document.createElement('button')); a.lastChild.textContent='Teach'; a.lastChild.onclick=()=>{ $('#pendSheet').hidden=true; openTeach(it.when,null,it.id); };
+    a.appendChild(document.createElement('button')); a.lastChild.textContent='Dismiss'; a.lastChild.className='del';
+    a.lastChild.onclick=async()=>{ const r=await call({action:'pending_dismiss',id:it.id}); renderPending(r.items||[]); $('#pendN').textContent=(r.items||[]).length; };
+    d.appendChild(a); L.appendChild(d);
+  });
+}
+$('#pendBtn').onclick=async()=>{ $('#pendSheet').hidden=false; $('#pendList').innerHTML='<div class="empty">Loading…</div>'; renderPending(await refreshPendingCount()); };
+$('#pClose').onclick=()=>{ $('#pendSheet').hidden=true; };
 
 async function unlock(pc){
   KEY=pc;
   const r=await call({action:'script_get'});
   if(!r.script) throw new Error('no script');
   try{ localStorage.setItem(LS,pc); }catch(e){}
-  $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus();
+  $('#gate').hidden=true; $('#app').hidden=false; $('#txt').focus(); refreshPendingCount();
 }
 $('#pcBtn').onclick=()=>unlock($('#pc').value.trim()).catch(()=>{ $('#pcErr').hidden=false; });
 $('#pc').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pcBtn').click(); });
