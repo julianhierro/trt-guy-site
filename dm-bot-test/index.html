@@ -34,6 +34,23 @@
   .err{align-self:stretch;border:1px solid #f2b8b5;background:#fdecea;border-radius:12px;padding:10px 12px;font-size:13px}
   .typing{align-self:flex-start;color:#8a8a93;font-size:13px;padding:4px 6px}
   form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}
+  .teach{font:inherit;font-size:11.5px;font-weight:700;color:#3797f0;background:none;border:0;cursor:pointer;padding:2px 4px;align-self:flex-start}
+  .handoff .teach{margin-top:8px;padding:6px 10px;border:1px solid #3797f0;border-radius:8px;background:#fff}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .card{background:#fff;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px}
+  .card h2{font-size:17px;margin:0 0 4px} .card p.sub{color:#5b5b63;font-size:13px;margin:0 0 14px}
+  .card label{display:block;font-size:12px;font-weight:700;color:#5b5b63;margin:12px 0 5px}
+  .card textarea{width:100%;font:inherit;font-size:14.5px;border:1px solid #d5d5da;border-radius:10px;padding:10px 12px;outline:0;resize:vertical}
+  .card textarea:focus{border-color:#0b0b0c}
+  .card .row{display:flex;gap:8px;margin-top:16px}
+  .card .row .btn{flex:1}
+  .seg{display:flex;gap:6px} .seg button{flex:1;font:inherit;font-size:13px;font-weight:600;padding:9px;border-radius:10px;border:1px solid #d5d5da;background:#fff;cursor:pointer}
+  .seg button.on{background:#0b0b0c;color:#fff;border-color:#0b0b0c}
+  .known{border:1px solid #eee;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px}
+  .known .q{color:#5b5b63;font-size:12.5px} .known .a{margin:4px 0} .known .t{font-size:11.5px;color:#8a8a93}
+  .known .acts{display:flex;gap:10px;margin-top:6px} .known .acts button{font:inherit;font-size:12px;font-weight:700;background:none;border:0;cursor:pointer;padding:0;color:#3797f0}
+  .known .acts button.del{color:#c0392b}
+  .empty{color:#8a8a93;font-size:13.5px;padding:8px 0}
   form input{flex:1}
 </style>
 </head>
@@ -50,12 +67,33 @@
   <header>
     <b>DM Bot test</b>
     <input id="first" placeholder="Lead's first name" value="Mike">
+    <button class="btn ghost" id="knowsBtn" type="button">What it knows</button>
     <button class="btn ghost" id="reset" type="button">Start over</button>
   </header>
-  <div class="note">You're the lead. Start by typing <b>Coach</b>. Test only: nothing is sent on Instagram, and each reply uses a little API credit.</div>
+  <div class="note">You're the lead. Start by typing <b>Coach</b>. Bot got it wrong or handed off? Hit <b>Teach</b> and give it your answer. Test only: nothing is sent on Instagram.</div>
   <div class="chat" id="chat"></div>
   <form id="f"><input id="txt" placeholder="Message…" autocomplete="off"><button class="btn" id="send">Send</button></form>
 </div>
+
+<div class="sheet" id="teachSheet" hidden><div class="card">
+  <h2>Teach the bot</h2>
+  <p class="sub">Your exact words. Next time a lead says something like this, the bot answers with them. Its rules still apply: no dosing advice, no product prices.</p>
+  <label for="tWhen">When a lead says something like…</label>
+  <textarea id="tWhen" rows="2"></textarea>
+  <label for="tReply">Reply with… (a blank line = a separate message)</label>
+  <textarea id="tReply" rows="4" placeholder="What you'd send"></textarea>
+  <label>Then…</label>
+  <div class="seg" id="tThen"><button type="button" data-v="continue" class="on">Keep going with the script</button><button type="button" data-v="handoff">Hand off to me</button></div>
+  <p id="tErr" style="color:#c0392b;font-size:13px" hidden></p>
+  <div class="row"><button class="btn ghost" id="tCancel" type="button">Cancel</button><button class="btn" id="tSave" type="button">Save</button></div>
+</div></div>
+
+<div class="sheet" id="knowsSheet" hidden><div class="card">
+  <h2>What it knows</h2>
+  <p class="sub">Answers you've taught it, on top of the script.</p>
+  <div id="knowsList"></div>
+  <div class="row"><button class="btn ghost" id="kClose" type="button">Close</button></div>
+</div></div>
 
 <script>
 const W='https://trt-guy-onboarding.julianhierro.workers.dev/dm-bot';
@@ -90,12 +128,14 @@ $('#f').onsubmit=async e=>{
     if(res.error){ $('#chat').appendChild(el('err','Error: '+res.error)); }
     else{
       for(const m of (res.messages||[])){ await new Promise(r=>setTimeout(r,450)); add('bot', m); }
+      if((res.messages||[]).length && !res.handoff){ const b=el('teach','Wrong answer? Teach'); b.onclick=()=>openTeach(t); $('#chat').appendChild(b); }
       if(res.handoff){
         stopped=true;
         const h=document.createElement('div'); h.className='handoff';
         h.innerHTML='<b>Handed off to Julian</b>'; h.appendChild(document.createTextNode(res.reason||''));
         h.appendChild(el('', '')); h.lastChild.style.cssText='margin-top:6px;color:#8a6d1f';
         h.lastChild.textContent='In the live bot, you would get a Slack ping here and the bot would stay out of this chat.';
+        const tb=el('teach','Teach it how to answer this'); tb.onclick=()=>openTeach(t); h.appendChild(tb);
         $('#chat').appendChild(h);
       }
     }
@@ -103,6 +143,48 @@ $('#f').onsubmit=async e=>{
   busy=false; $('#send').disabled=false; scroll(); $('#txt').focus();
 };
 $('#reset').onclick=()=>{ history=[]; stopped=false; $('#chat').innerHTML=''; $('#txt').focus(); };
+
+let editing=null, thenVal='continue';
+function setThen(v){ thenVal=v; document.querySelectorAll('#tThen button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
+document.querySelectorAll('#tThen button').forEach(b=>b.onclick=()=>setThen(b.dataset.v));
+function openTeach(when, item){
+  editing=item||null;
+  $('#tWhen').value=item? item.when : (when||'');
+  $('#tReply').value=item? item.reply.join('\n\n') : '';
+  setThen(item? item.then : 'continue');
+  $('#tErr').hidden=true; $('#teachSheet').hidden=false; $('#tReply').focus();
+}
+$('#tCancel').onclick=()=>{ $('#teachSheet').hidden=true; };
+$('#tSave').onclick=async()=>{
+  const reply=$('#tReply').value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const when=$('#tWhen').value.trim();
+  if(!when||!reply.length){ $('#tErr').textContent='Fill in both boxes.'; $('#tErr').hidden=false; return; }
+  $('#tSave').disabled=true;
+  try{
+    const r=await call({action:'taught_save', item:{id:editing&&editing.id, when, reply, then:thenVal}});
+    if(r.error) throw new Error(r.error);
+    $('#teachSheet').hidden=true; renderKnows(r.items);
+    const n=el('handoff',''); n.style.cssText='border-color:#b7dfb9;background:#eefaef';
+    n.textContent='Saved. Press "Start over" and try it, or keep chatting.'; $('#chat').appendChild(n); scroll();
+  }catch(e){ $('#tErr').textContent='Could not save: '+e.message; $('#tErr').hidden=false; }
+  $('#tSave').disabled=false;
+};
+function renderKnows(items){
+  const L=$('#knowsList'); L.innerHTML='';
+  if(!items.length){ L.appendChild(el('empty','Nothing yet. Use Teach in the chat to add answers.')); return; }
+  items.forEach(it=>{
+    const d=el('known',''); d.appendChild(el('q','When a lead says: “'+it.when+'”'));
+    it.reply.forEach(r=>d.appendChild(el('a','→ '+r)));
+    d.appendChild(el('t', it.then==='handoff'?'Then hands off to you':'Then keeps going with the script'));
+    const a=el('acts','');
+    a.appendChild(document.createElement('button')); a.lastChild.textContent='Edit'; a.lastChild.onclick=()=>{ $('#knowsSheet').hidden=true; openTeach('',it); };
+    a.appendChild(document.createElement('button')); a.lastChild.textContent='Delete'; a.lastChild.className='del';
+    a.lastChild.onclick=async()=>{ if(!confirm('Delete this answer?')) return; const r=await call({action:'taught_delete',id:it.id}); renderKnows(r.items||[]); };
+    d.appendChild(a); L.appendChild(d);
+  });
+}
+$('#knowsBtn').onclick=async()=>{ $('#knowsSheet').hidden=false; $('#knowsList').innerHTML='<div class="empty">Loading…</div>'; try{ renderKnows((await call({action:'taught_list'})).items||[]); }catch(e){ $('#knowsList').textContent='Could not load.'; } };
+$('#kClose').onclick=()=>{ $('#knowsSheet').hidden=true; };
 
 async function unlock(pc){
   KEY=pc;
