@@ -135,6 +135,14 @@ async function botTurn(){
     else{
       for(const m of (res.messages||[])){ await new Promise(r=>setTimeout(r,450)); add('bot', m); }
       if((res.messages||[]).length && !res.handoff){ const b=el('teach','Wrong answer? Teach'); b.onclick=()=>openTeach(t); $('#chat').appendChild(b); }
+      if(res.book){
+        const k=document.createElement('div'); k.className='handoff'; k.style.cssText='border-color:#b7dfb9;background:#eefaef';
+        k.innerHTML='<b>📅 Call booked (test, nothing was really booked)</b>';
+        k.appendChild(document.createTextNode(res.book.label+' · '+(res.book.name||'')+' · '+res.book.email));
+        k.appendChild(el('','')); k.lastChild.style.cssText='margin-top:6px;color:#3d7a41';
+        k.lastChild.textContent='Live, this goes into your "TRT-Guy Consultation" calendar and GoHighLevel sends the confirmation email.';
+        $('#chat').appendChild(k);
+      }
       if(res.handoff && res.handoff_type==='training'){
         stopped=true; pausedPending=res.pendingId||null;
         const h=document.createElement('div'); h.className='handoff'; h.style.cssText='border-color:#9cc7f5;background:#eef6fe';
