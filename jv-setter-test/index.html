@@ -70,7 +70,7 @@
 
 <div id="app" class="app" hidden>
   <header>
-    <b>DM Bot test</b>
+    <b>JV Setter test</b>
     <input id="first" placeholder="Lead's first name" value="Sarah">
     <button class="btn ghost" id="pendBtn" type="button">Needs training (<span id="pendN">0</span>)</button>
     <button class="btn ghost" id="knowsBtn" type="button">What it knows</button>
@@ -149,7 +149,7 @@ let pausedPending=null; // the needs-training question this chat is waiting on
 async function botTurn(){
   const lastLead=[...history].reverse().find(h=>h.from==='lead'); const t=lastLead?lastLead.text:'';
   busy=true; $('#send').disabled=true;
-  const typing=el('typing','Bot is typing…'); $('#chat').appendChild(typing); scroll();
+  const typing=el('typing','Setter is typing…'); $('#chat').appendChild(typing); scroll();
   try{
     const res=await call({action:'sim', first:$('#first').value.trim(), history, mode, trigger:$('#why').value});
     typing.remove();
