@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRAINING FAQs — TRT Guy</title>
+<meta name="robots" content="noindex">
+<!-- Built by scripts/build-guides.py from the Google Doc. Edit the doc, then re-run the script. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+  :root{
+    --acc:#1a5cff; --acc-d:#0f3fd6;
+    --bg:#f4f6fa; --card:#ffffff; --txt:#0b0d10; --mut:#5b6572;
+    --line:rgba(11,13,16,.10); --line2:rgba(11,13,16,.16); --ok:#12994a;
+    --display:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;
+    --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{font-family:var(--body);background:var(--bg);color:var(--txt);line-height:1.65;padding:0 16px 60px}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(244,246,250,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px}
+  .topbar .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .back{color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}
+  .back:hover{color:var(--acc)}
+  .wordmark{display:block;height:30px;aspect-ratio:1285/602;background:url("/logo.png") center/contain no-repeat;font-size:0;margin-left:auto}
+  .rbar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--acc);width:0}
+  .layout{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:36px;align-items:start}
+  .layout.notoc{grid-template-columns:1fr;max-width:760px}
+  .layout.notoc aside{display:none}
+  aside{position:sticky;top:76px;padding-top:34px}
+  aside .lbl{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+  aside ol{list-style:none;border-left:2px solid var(--line)}
+  aside li a{display:block;padding:6px 0 6px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--mut);text-decoration:none;font-size:13.5px;line-height:1.35;font-weight:500}
+  aside li a:hover{color:var(--txt)}
+  aside li a.on{color:var(--acc);border-left-color:var(--acc);font-weight:600}
+  main{min-width:0}
+  header.hero{padding:34px 0 8px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(36px,7vw,56px);line-height:1;text-transform:uppercase;letter-spacing:.01em;margin:8px 0 0}
+  .jump{display:none;margin-top:18px}
+  .jump select{width:100%;padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;font:500 14px var(--body);color:var(--txt)}
+  article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 40px;margin-top:22px;box-shadow:0 1px 2px rgba(11,13,16,.04);font-size:16.5px}
+  article > :first-child{margin-top:0}
+  article h2{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.1;text-transform:uppercase;letter-spacing:.02em;margin:44px 0 14px;padding-top:22px;border-top:1px solid var(--line)}
+  article > h2:first-child{border-top:none;padding-top:0}
+  article h3{font-size:19px;font-weight:700;margin:30px 0 10px;line-height:1.3}
+  article h4,article h5{font-size:16px;font-weight:700;margin:22px 0 8px;color:var(--acc)}
+  article p{margin:0 0 14px}
+  article ul,article ol{margin:0 0 16px;padding-left:24px}
+  article li{margin:0 0 8px;padding-left:4px}
+  article li::marker{color:var(--acc);font-weight:700}
+  article .lvl1{padding-left:48px}
+  article .lvl2{padding-left:72px}
+  article .lvl3{padding-left:96px}
+  article a{color:var(--acc);text-decoration:underline;text-underline-offset:2px;word-break:break-word}
+  article strong{font-weight:700}
+  article figure{margin:18px 0 22px}
+  article img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:14px 0;background:#fff;cursor:zoom-in}
+  article li img{margin:12px 0}
+  .tbl{overflow-x:auto;margin:0 0 18px}
+  .tbl table{border-collapse:collapse;width:100%;font-size:14.5px}
+  .tbl td{border:1px solid var(--line2);padding:8px 10px;vertical-align:top}
+  .done-box{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+  .done-btn{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#fff;border:none;border-radius:12px;padding:15px 26px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+  .done-btn:hover{background:var(--acc-d)}
+  .done-btn.is{background:var(--ok)}
+  .done-sub{color:var(--mut);font-size:13px;margin-top:10px}
+  .pn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .pn{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--txt)}
+  .pn:hover{border-color:var(--acc)}
+  .pn span{display:block;font-size:12px;color:var(--mut);font-weight:600}
+  .pn b{display:block;font-family:var(--display);font-size:19px;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;margin-top:2px}
+  .pn.next{text-align:right}
+  .zoom{position:fixed;inset:0;background:rgba(11,13,16,.86);display:none;align-items:center;justify-content:center;z-index:60;padding:20px;cursor:zoom-out}
+  .zoom.on{display:flex}
+  .zoom img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr}
+    aside{display:none}
+    .jump{display:block}
+    .layout.notoc .jump{display:none}
+    article{padding:24px 20px;font-size:16px}
+    article h2{font-size:26px}
+    article .lvl1{padding-left:40px}
+    article .lvl2{padding-left:56px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <a class="back" href="../">← Onboarding checklist</a>
+  <a class="wordmark" href="../" aria-label="TRT Guy">TRT Guy</a>
+</div><div class="rbar" id="rbar"></div></div>
+
+<div class="layout">
+  <aside>
+    <div class="lbl">In this guide</div>
+    <ol id="toc"><li><a href="#recommended-items">Recommended Items</a></li><li><a href="#warm-ups">Warm Ups</a></li><li><a href="#what-if-i-miss-the-rir-target">What If I Miss the RIR Target?</a></li><li><a href="#selecting-the-right-training-weight">Selecting the Right Training Weight</a></li><li><a href="#understanding-exercise-tempo">Understanding Exercise Tempo</a></li></ol>
+  </aside>
+  <main>
+    <header class="hero">
+      <div class="kicker">Step 8 of 9</div>
+      <h1>TRAINING FAQs</h1>
+      <div class="jump"><select id="jump"><option value="">Jump to a section…</option></select></div>
+    </header>
+
+    <article id="doc">
+<h2 id="recommended-items">Recommended Items</h2>
+<p>1. Lifting Belt: Any works, my preference is a velcro belt, highly-rated ones on Amazon should suffice. A belt can be used during any type of quad compound movement (squat, hack squat, smith squat, etc), high hinge (deadlift, stiff legged deadlift, good morning), and any movement that requires core stability (bent over row, etc)</p>
+<p>2. Grips &amp; Straps: My preference for upper body pulling days is versa grips or any knock off on Amazon, and for any type of deadlift or barbell row, I prefer to use straps.</p>
+<p>3. Weightlifting shoes: Not entirely necessary, but a good addition if you want to have solid shoes to lift that give you more quad stimulation.</p>
+<h2 id="warm-ups">Warm Ups</h2>
+<p>A 10-15 min brisk walk is enough as a general warm up. You should be lightly sweating by the end of it and therefore ready to train.</p>
+<p>Also before each compound lift start with lighter weight and work your way up before you actually get to your set so that you don’t pull a muscle.</p>
+<p><strong>For example if you have squats with 135 pounds, your warm up will look something like this:</strong></p>
+<p>Warm up set 1 - Empty bar x 10 reps</p>
+<p>Warm up set 2 - 75 lbs x 4 reps</p>
+<p>Warm up set 3 - 115 lbs x 3 reps</p>
+<p>Then you’ll do your first working set at 135 lbs.</p>
+<h3 id="understanding-reps-in-reserve-rir">Understanding Reps in Reserve (RIR)</h3>
+<p>Reps in Reserve, or RIR, tells you approximately how many more good-quality repetitions you could have completed before reaching technical failure.</p>
+<p>The key word is <strong>good-quality</strong>. Repetitions performed with excessive momentum, reduced range of motion, or poor technique do not count.</p>
+<p><strong>For example:</strong> During a lat pulldown, you have reached 0 RIR when you can no longer complete another full repetition without leaning back excessively, swinging the weight, or shortening the range of motion.</p>
+<p>If you finish the set knowing you could have completed two more controlled repetitions with proper technique, you stopped at <strong>2 RIR</strong>.</p>
+<p><strong>Choosing the Right Weight</strong></p>
+<p>Use the prescribed repetition range and RIR target to help you select the appropriate weight. Depending on your performance, you may:</p>
+<ul><li>Keep the weight the same</li><li>Increase it slightly</li><li>Reduce it when necessary</li></ul>
+<p>The goal is to complete your sets within the assigned rep range while finishing close to the prescribed RIR.</p>
+<p>I may occasionally leave specific instructions asking you to maintain, increase, or decrease the weight. If no additional instructions are provided, adjust the load according to your performance.</p>
+<p><strong>Example:</strong></p>
+<p>In Week 1, you are assigned three sets of leg presses for 10–15 reps at 3 RIR.</p>
+<p>You complete:</p>
+<ul><li>200 lb × 13 reps</li><li>200 lb × 12 reps</li><li>200 lb × 11 reps</li></ul>
+<p>Each set finishes at approximately 3 RIR.</p>
+<p>In Week 2, the target changes to 2 RIR. You may keep the same weight and complete:</p>
+<ul><li>200 lb × 14 reps</li><li>200 lb × 13 reps</li><li>200 lb × 12 reps</li></ul>
+<p>Because you are working slightly closer to failure, you may complete more repetitions without needing to increase the weight. Also, you might feel stronger and be able to perform more work than the previous week, so always go by how you feel during the session.</p>
+<h2 id="what-if-i-miss-the-rir-target">What If I Miss the RIR Target?</h2>
+<p>Don’t worry. RIR is an estimate, and nobody gets it exactly right on every set—especially when first learning how to judge effort.</p>
+<p>What matters is that you:</p>
+<ul><li>Record your workouts consistently</li><li>Assess your effort honestly</li><li>Pay attention to changes in technique and rep speed</li><li>Use that information to make better decisions in your next session</li></ul>
+<p>Your ability to estimate RIR will improve with practice. You do not need to master it before beginning your program.</p>
+<p>If you are still unsure about how to apply RIR, watch the video below for a practical explanation:</p>
+<p><strong>Video:</strong><a href="https://youtu.be/AnM5xDYHP68" target="_blank" rel="noopener"> </a><a href="https://youtu.be/AnM5xDYHP68" target="_blank" rel="noopener">https://youtu.be/AnM5xDYHP68</a></p>
+<h2 id="selecting-the-right-training-weight">Selecting the Right Training Weight</h2>
+<h3 id="when-performing-a-new-exercise">When Performing a New Exercise</h3>
+<p>Begin with a few progressively heavier warm-up sets. Use these sets to find a load that allows you to stay within the assigned rep range while also matching the RIR target.</p>
+<p>Your first attempt does not need to be perfect. When uncertain, choose the lighter option. You can always adjust the weight after seeing how the first working set feels.</p>
+<h3 id="when-beginning-a-new-training-block">When Beginning a New Training Block</h3>
+<p>Your performance from the previous block can help you choose your starting weight. In most cases, a load used during Weeks 2–4 of the previous block will be a reasonable starting point.</p>
+<p>However, you should only reuse that weight if it still allows you to meet both:</p>
+<ul><li>The prescribed rep range</li><li>The prescribed RIR</li></ul>
+<h3 id="how-to-adjust-the-weight-each-week">How to Adjust the Weight Each Week</h3>
+<p>Your training plan may include specific progression instructions. When no special instructions are provided, use the performance of your first working set from the previous week to guide your decision.</p>
+<h4 id="increase-the-weight">Increase the Weight</h4>
+<p>If you reached or exceeded the top of the rep range on your first set while maintaining the correct RIR, increase the load by approximately 2–3%.</p>
+<p>For most exercises, this will be an increase of around 2.5–5 lb.</p>
+<h4 id="keep-the-weight-the-same">Keep the Weight the Same</h4>
+<p>If your first set landed somewhere within the prescribed rep range, continue using the same weight.</p>
+<p>Your goal in the next session is to improve your performance—usually by completing at least one additional rep per set—while still respecting the assigned RIR.</p>
+<h4 id="reduce-the-weight">Reduce the Weight</h4>
+<p>If your first set did not reach the minimum number of prescribed reps, reduce the load by at least 2–3%.</p>
+<p>This adjustment should allow you to return to the target rep range with better control and the correct level of effort.</p>
+<h2 id="understanding-exercise-tempo">Understanding Exercise Tempo</h2>
+<p>Tempo describes how quickly each phase of a repetition should be performed. It is typically written as four numbers, with each number representing a different part of the movement:</p>
+<p><strong>Eccentric – Pause – Concentric – Pause</strong></p>
+<h3 id="the-eccentric-phase">The Eccentric Phase</h3>
+<p>The eccentric phase occurs as the working muscle lengthens and the weight is lowered.</p>
+<p>For example, this is:</p>
+<ul><li>Lowering the dumbbells during a shoulder press</li><li>Descending during a lunge</li><li>Allowing the handles to return during a seated row</li></ul>
+<p>This portion of the repetition should generally be slow, deliberate, and controlled. Avoid allowing gravity to drop the weight for you.</p>
+<p>As you approach the end of the eccentric phase, maintain control and gradually slow the movement. Some exercises may also include a prescribed pause in this position.</p>
+<h3 id="the-concentric-phase">The Concentric Phase</h3>
+<p>The concentric phase occurs as the working muscle shortens and produces force to move the weight.</p>
+<p>This portion should be performed with control and the intention of moving powerfully. However, moving with power does not mean using momentum, bouncing the weight, or sacrificing your technique.</p>
+<p>At the end of the concentric phase, smoothly transition into the next repetition unless the program includes a pause. You will generally take no more than a quick breath between reps.</p>
+<h3 id="how-tempo-appears-in-your-program">How Tempo Appears in Your Program</h3>
+<p>Tempo will be written using four numbers:</p>
+<p><strong>3–1–0–0</strong></p>
+<p>Using a dumbbell shoulder press as an example, this means:</p>
+<ul><li><strong>3:</strong> Lower the dumbbells for three counts</li><li><strong>1:</strong> Pause in the bottom position for one count</li><li><strong>0:</strong> Press the dumbbells upward with controlled, powerful intent</li><li><strong>0:</strong> Begin the next repetition without resting at the top</li></ul>
+<p>A <strong>0</strong> during the concentric phase means there is no required time target. Move the weight with intent while maintaining proper form.</p>
+<p>A <strong>0</strong> for the final pause means you should transition directly into the next repetition, taking only a quick breath if needed.</p>
+<p>Regardless of the prescribed tempo, never rush into the bottom position or lose control at the end of the eccentric phase. A controlled change of direction improves technique, keeps tension on the working muscles, and makes the exercise safer.</p>
+    </article>
+
+    <div class="done-box">
+      <button class="done-btn" id="doneBtn" type="button">✓ Mark as done</button>
+      <div class="done-sub" id="doneSub">Ticks it off on your checklist.</div>
+    </div>
+    <div class="pn-row"><a class="pn prev" href="../bloodwork/"><span>← Previous</span><b>BLOODWORK &amp; HEALTH</b></a><a class="pn next" href="../sourcing/"><span>Next →</span><b>SOURCING</b></a></div>
+  </main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+
+<script>
+(function(){
+  var ID='training', KEY='trtguy_welcome_v1';
+  function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'{}'); s.done=s.done||{}; s.opened=s.opened||{}; return s; }catch(e){ return {done:{},opened:{}}; } }
+  function save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+  var st=load(); st.opened[ID]=1; save(st);
+
+  var btn=document.getElementById('doneBtn'), sub=document.getElementById('doneSub');
+  function paint(){ var d=!!load().done[ID];
+    btn.classList.toggle('is', d); btn.textContent = d ? '✓ Done' : '✓ Mark as done';
+    sub.textContent = d ? 'Ticked off on your checklist. Tap again to undo.' : 'Ticks it off on your checklist.'; }
+  btn.addEventListener('click', function(){ var s=load(); s.done[ID]=!s.done[ID]; save(s); paint(); });
+  paint();
+
+  // mobile "jump to" menu, built from the same headings as the side table of contents
+  var links=[].slice.call(document.querySelectorAll('#toc a')), sel=document.getElementById('jump');
+  links.forEach(function(a){ var o=document.createElement('option'); o.value=a.getAttribute('href'); o.textContent=a.textContent; sel.appendChild(o); });
+  sel.addEventListener('change', function(){ if(sel.value) location.hash=sel.value; });
+
+  // highlight the section being read + reading progress
+  var heads=links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var rbar=document.getElementById('rbar');
+  function onScroll(){
+    var y=window.scrollY+90, cur=-1;
+    heads.forEach(function(h,i){ if(h && h.offsetTop<=y) cur=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===cur); });
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    rbar.style.width = (max>0 ? Math.min(100, window.scrollY/max*100) : 100)+'%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  // tap an image to see it full size
+  var z=document.getElementById('zoom'), zi=z.querySelector('img');
+  document.getElementById('doc').addEventListener('click', function(e){ if(e.target.tagName==='IMG'){ zi.src=e.target.src; z.classList.add('on'); } });
+  z.addEventListener('click', function(){ z.classList.remove('on'); });
+})();
+</script>
+</body>
+</html>

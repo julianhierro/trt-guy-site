@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}} — TRT Guy</title>
+<meta name="robots" content="noindex">
+<!-- Built by scripts/build-guides.py from the Google Doc. Edit the doc, then re-run the script. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+  :root{
+    --acc:#1a5cff; --acc-d:#0f3fd6;
+    --bg:#f4f6fa; --card:#ffffff; --txt:#0b0d10; --mut:#5b6572;
+    --line:rgba(11,13,16,.10); --line2:rgba(11,13,16,.16); --ok:#12994a;
+    --display:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;
+    --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{font-family:var(--body);background:var(--bg);color:var(--txt);line-height:1.65;padding:0 16px 60px}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(244,246,250,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px}
+  .topbar .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .back{color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}
+  .back:hover{color:var(--acc)}
+  .wordmark{display:block;height:30px;aspect-ratio:1285/602;background:url("/logo.png") center/contain no-repeat;font-size:0;margin-left:auto}
+  .rbar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--acc);width:0}
+  .layout{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:36px;align-items:start}
+  .layout.notoc{grid-template-columns:1fr;max-width:760px}
+  .layout.notoc aside{display:none}
+  aside{position:sticky;top:76px;padding-top:34px}
+  aside .lbl{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+  aside ol{list-style:none;border-left:2px solid var(--line)}
+  aside li a{display:block;padding:6px 0 6px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--mut);text-decoration:none;font-size:13.5px;line-height:1.35;font-weight:500}
+  aside li a:hover{color:var(--txt)}
+  aside li a.on{color:var(--acc);border-left-color:var(--acc);font-weight:600}
+  main{min-width:0}
+  header.hero{padding:34px 0 8px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(36px,7vw,56px);line-height:1;text-transform:uppercase;letter-spacing:.01em;margin:8px 0 0}
+  .jump{display:none;margin-top:18px}
+  .jump select{width:100%;padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;font:500 14px var(--body);color:var(--txt)}
+  article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 40px;margin-top:22px;box-shadow:0 1px 2px rgba(11,13,16,.04);font-size:16.5px}
+  article > :first-child{margin-top:0}
+  article h2{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.1;text-transform:uppercase;letter-spacing:.02em;margin:44px 0 14px;padding-top:22px;border-top:1px solid var(--line)}
+  article > h2:first-child{border-top:none;padding-top:0}
+  article h3{font-size:19px;font-weight:700;margin:30px 0 10px;line-height:1.3}
+  article h4,article h5{font-size:16px;font-weight:700;margin:22px 0 8px;color:var(--acc)}
+  article p{margin:0 0 14px}
+  article ul,article ol{margin:0 0 16px;padding-left:24px}
+  article li{margin:0 0 8px;padding-left:4px}
+  article li::marker{color:var(--acc);font-weight:700}
+  article .lvl1{padding-left:48px}
+  article .lvl2{padding-left:72px}
+  article .lvl3{padding-left:96px}
+  article a{color:var(--acc);text-decoration:underline;text-underline-offset:2px;word-break:break-word}
+  article strong{font-weight:700}
+  article figure{margin:18px 0 22px}
+  article img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:14px 0;background:#fff;cursor:zoom-in}
+  article li img{margin:12px 0}
+  .tbl{overflow-x:auto;margin:0 0 18px}
+  .tbl table{border-collapse:collapse;width:100%;font-size:14.5px}
+  .tbl td{border:1px solid var(--line2);padding:8px 10px;vertical-align:top}
+  .done-box{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+  .done-btn{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#fff;border:none;border-radius:12px;padding:15px 26px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+  .done-btn:hover{background:var(--acc-d)}
+  .done-btn.is{background:var(--ok)}
+  .done-sub{color:var(--mut);font-size:13px;margin-top:10px}
+  .pn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .pn{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--txt)}
+  .pn:hover{border-color:var(--acc)}
+  .pn span{display:block;font-size:12px;color:var(--mut);font-weight:600}
+  .pn b{display:block;font-family:var(--display);font-size:19px;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;margin-top:2px}
+  .pn.next{text-align:right}
+  .zoom{position:fixed;inset:0;background:rgba(11,13,16,.86);display:none;align-items:center;justify-content:center;z-index:60;padding:20px;cursor:zoom-out}
+  .zoom.on{display:flex}
+  .zoom img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr}
+    aside{display:none}
+    .jump{display:block}
+    .layout.notoc .jump{display:none}
+    article{padding:24px 20px;font-size:16px}
+    article h2{font-size:26px}
+    article .lvl1{padding-left:40px}
+    article .lvl2{padding-left:56px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <a class="back" href="../">← Onboarding checklist</a>
+  <a class="wordmark" href="../" aria-label="TRT Guy">TRT Guy</a>
+</div><div class="rbar" id="rbar"></div></div>
+
+<div class="layout{{TOC_CLASS}}">
+  <aside>
+    <div class="lbl">In this guide</div>
+    <ol id="toc">{{TOC}}</ol>
+  </aside>
+  <main>
+    <header class="hero">
+      <div class="kicker">Step {{STEP}} of {{TOTAL}}</div>
+      <h1>{{TITLE}}</h1>
+      <div class="jump"><select id="jump"><option value="">Jump to a section…</option></select></div>
+    </header>
+
+    <article id="doc">
+{{CONTENT}}
+    </article>
+
+    <div class="done-box">
+      <button class="done-btn" id="doneBtn" type="button">✓ Mark as done</button>
+      <div class="done-sub" id="doneSub">Ticks it off on your checklist.</div>
+    </div>
+    <div class="pn-row">{{NAV}}</div>
+  </main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+
+<script>
+(function(){
+  var ID='{{ITEM_ID}}', KEY='trtguy_welcome_v1';
+  function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'{}'); s.done=s.done||{}; s.opened=s.opened||{}; return s; }catch(e){ return {done:{},opened:{}}; } }
+  function save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+  var st=load(); st.opened[ID]=1; save(st);
+
+  var btn=document.getElementById('doneBtn'), sub=document.getElementById('doneSub');
+  function paint(){ var d=!!load().done[ID];
+    btn.classList.toggle('is', d); btn.textContent = d ? '✓ Done' : '✓ Mark as done';
+    sub.textContent = d ? 'Ticked off on your checklist. Tap again to undo.' : 'Ticks it off on your checklist.'; }
+  btn.addEventListener('click', function(){ var s=load(); s.done[ID]=!s.done[ID]; save(s); paint(); });
+  paint();
+
+  // mobile "jump to" menu, built from the same headings as the side table of contents
+  var links=[].slice.call(document.querySelectorAll('#toc a')), sel=document.getElementById('jump');
+  links.forEach(function(a){ var o=document.createElement('option'); o.value=a.getAttribute('href'); o.textContent=a.textContent; sel.appendChild(o); });
+  sel.addEventListener('change', function(){ if(sel.value) location.hash=sel.value; });
+
+  // highlight the section being read + reading progress
+  var heads=links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var rbar=document.getElementById('rbar');
+  function onScroll(){
+    var y=window.scrollY+90, cur=-1;
+    heads.forEach(function(h,i){ if(h && h.offsetTop<=y) cur=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===cur); });
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    rbar.style.width = (max>0 ? Math.min(100, window.scrollY/max*100) : 100)+'%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  // tap an image to see it full size
+  var z=document.getElementById('zoom'), zi=z.querySelector('img');
+  document.getElementById('doc').addEventListener('click', function(e){ if(e.target.tagName==='IMG'){ zi.src=e.target.src; z.classList.add('on'); } });
+  z.addEventListener('click', function(){ z.classList.remove('on'); });
+})();
+</script>
+</body>
+</html>

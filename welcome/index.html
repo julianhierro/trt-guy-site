@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRT Guy — Onboarding Checklist</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+  :root{
+    --acc:#1a5cff; --acc-d:#0f3fd6;
+    --bg:#f4f6fa; --card:#ffffff; --txt:#0b0d10; --mut:#5b6572;
+    --line:rgba(11,13,16,.10); --line2:rgba(11,13,16,.16); --ok:#12994a;
+    --display:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;
+    --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--body);background:var(--bg);color:var(--txt);line-height:1.55;padding:0 16px 60px}
+  .wrap{max-width:720px;margin:0 auto}
+  header.top{text-align:center;padding:34px 0 6px}
+  .wordmark{display:inline-block;height:clamp(44px,10vw,58px);aspect-ratio:1285/602;background:url("/logo.png") center/contain no-repeat;margin:0 0 18px;font-size:0;color:transparent;overflow:hidden}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,8vw,46px);line-height:1;letter-spacing:.01em;text-transform:uppercase;margin:10px 0 10px}
+  .lead{color:var(--mut);font-size:16px;max-width:560px;margin:0 auto}
+  .progress{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px;margin-top:8px}
+  .bar{height:6px;background:#e4e8ef;border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#4d84ff);transition:width .3s}
+  .bar-label{font-size:12px;color:var(--mut);margin-top:6px;font-weight:600}
+  .item{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px;margin:12px 0;box-shadow:0 1px 2px rgba(11,13,16,.04);transition:border-color .2s,opacity .2s}
+  .item.next{border-color:var(--acc);box-shadow:0 0 0 3px rgba(26,92,255,.12)}
+  .item.done{opacity:.72}
+  .tick{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:transparent;margin-top:2px;transition:all .15s}
+  .tick:hover{border-color:var(--acc)}
+  .item.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+  .body{flex:1;min-width:0}
+  .step{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+  .item.next .step{color:var(--acc)}
+  .title{font-family:var(--display);font-weight:700;font-size:24px;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;margin:2px 0 6px}
+  .item.done .title{text-decoration:line-through;text-decoration-thickness:2px}
+  .inside{color:var(--mut);font-size:14px;margin-bottom:12px}
+  .inside b{color:var(--txt);font-weight:600}
+  .open{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.03em;text-transform:uppercase;padding:10px 18px;border-radius:10px}
+  .open:hover{background:var(--acc-d)}
+  .item.done .open{background:transparent;color:var(--acc);border:1px solid var(--line2);padding:9px 17px}
+  .opened{font-size:12px;color:var(--mut);margin-left:10px}
+  .alldone{display:none;text-align:center;background:var(--card);border:1px solid rgba(18,153,74,.35);border-radius:16px;padding:20px;margin-top:16px;font-weight:600;color:var(--ok)}
+  .alldone.show{display:block}
+  .footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
+  .reset{background:none;border:none;color:var(--mut);font:500 12px var(--body);text-decoration:underline;cursor:pointer;margin-top:8px}
+</style>
+<link rel="stylesheet" href="/editor.css?v=4">
+</head>
+<body>
+<div class="wrap" data-eid="w1">
+  <header class="top" data-eid="w2">
+    <div class="wordmark" data-eid="w3" data-noedit>TRT Guy</div>
+    <div class="kicker" data-eid="w4">TRT Guy</div>
+    <h1 data-eid="w5">Onboarding Checklist</h1>
+    <p class="lead" data-eid="w6">The first thing to do is fill out the questionnaire. Then go through all the resources one by one and check them off as you go.</p>
+  </header>
+
+  <div class="progress" data-eid="w7" data-noedit>
+    <div class="bar" data-eid="w8"><i id="bar" data-eid="w9"></i></div>
+    <div class="bar-label" id="barLabel" data-eid="w10">0 of 9 done</div>
+  </div>
+
+  <div id="list" data-eid="w11">
+
+    <div class="item" data-id="questionnaire" data-eid="w100">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w101" data-noedit>✓</button>
+      <div class="body" data-eid="w102">
+        <div class="step" data-eid="w103" data-noedit>Step 1</div>
+        <div class="title" data-eid="w104">Onboarding Questionnaire</div>
+        <div class="inside" data-eid="w105">Fill this out first.</div>
+        <a class="open" id="qLink" href="/onboarding/" data-eid="w106">Open</a><span class="opened" data-eid="w107" data-noedit></span>
+      </div>
+    </div>
+
+    <div class="item" data-id="checkin" data-eid="w110">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w111" data-noedit>✓</button>
+      <div class="body" data-eid="w112">
+        <div class="step" data-eid="w113" data-noedit>Step 2</div>
+        <div class="title" data-eid="w114">Check In Requirements</div>
+        <div class="inside" data-eid="w115"><b>Inside:</b> How to check in · Best practices for progress pics</div>
+        <a class="open" href="check-in/" data-eid="w116">Open</a><span class="opened" data-eid="w117" data-noedit></span>
+      </div>
+    </div>
+
+    <div class="item" data-id="nutrition" data-eid="w120">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w121" data-noedit>✓</button>
+      <div class="body" data-eid="w122">
+        <div class="step" data-eid="w123" data-noedit>Step 3</div>
+        <div class="title" data-eid="w124">Nutrition &amp; Activity</div>
+        <div class="inside" data-eid="w125"><b>Inside:</b> Getting started · Body weight tracking · Body measurements · Diet adherence strategies · Meal timing &amp; structure · Eating out &amp; social gatherings · Additional FAQs</div>
+        <a class="open" href="nutrition/" data-eid="w126">Open</a><span class="opened" data-eid="w127" data-noedit></span>
+      </div>
+    </div>
+
+    <div class="item" data-id="peds" data-eid="w130">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w131" data-noedit>✓</button>
+      <div class="body" data-eid="w132">
+        <div class="step" data-eid="w133" data-noedit>Step 4</div>
+        <div class="title" data-eid="w134">PEDs — Getting Started &amp; FAQs</div>
+        <div class="inside" data-eid="w135"><b>Inside:</b> Recommended items · SubQ vs intramuscular injections · Check-in requirements · Recommended supplements</div>
+        <a class="open" href="peds/" data-eid="w136">Open</a><span class="opened" data-eid="w137" data-noedit></span>
+      </div>
+    </div>
+
+    <div class="item" data-id="recovery" data-eid="w140">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w141" data-noedit>✓</button>
+      <div class="body" data-eid="w142">
+        <div class="step" data-eid="w143" data-noedit>Step 5</div>
+        <div class="title" data-eid="w144">Recovery</div>
+        <div class="inside" data-eid="w145"><b>Inside:</b> The importance of sleep · Strategies for improving sleep · Stress management strategies · Other recovery strategies</div>
+        <a class="open" href="recovery/" data-eid="w146">Open</a><span class="opened" data-eid="w147" data-noedit></span>
+      </div>
+    </div>
+
+    <div class="item" data-id="ideal" data-eid="w150">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w151" data-noedit>✓</button>
+      <div class="body" data-eid="w152">
+        <div class="step" data-eid="w153" data-noedit>Step 6</div>
+        <div class="title" data-eid="w154">How To Be An Ideal Client</div>
+        <div class="inside" data-eid="w155"><b>Inside:</b> Check-ins &amp; updates · Ask questions collaboratively</div>
+        <a class="open" href="ideal-client/" data-eid="w156">Open</a><span class="opened" data-eid="w157" data-noedit></span>
+      </div>
+    </div>
+
+    <div class="item" data-id="bloodwork" data-eid="w160">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w161" data-noedit>✓</button>
+      <div class="body" data-eid="w162">
+        <div class="step" data-eid="w163" data-noedit>Step 7</div>
+        <div class="title" data-eid="w164">Blood Work &amp; Health</div>
+        <div class="inside" data-eid="w165"><b>Inside:</b> Why &amp; how? · How often should you get bloodwork? · Other tests — enhanced athletes</div>
+        <a class="open" href="bloodwork/" data-eid="w166">Open</a><span class="opened" data-eid="w167" data-noedit></span>
+      </div>
+    </div>
+
+    <div class="item" data-id="training" data-eid="w170">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w171" data-noedit>✓</button>
+      <div class="body" data-eid="w172">
+        <div class="step" data-eid="w173" data-noedit>Step 8</div>
+        <div class="title" data-eid="w174">Training FAQs</div>
+        <div class="inside" data-eid="w175"><b>Inside:</b> Recommended items · Warm ups · Understanding reps in reserve · Selecting the right training weight · Understanding exercise tempo</div>
+        <a class="open" href="training/" data-eid="w176">Open</a><span class="opened" data-eid="w177" data-noedit></span>
+      </div>
+    </div>
+
+    <div class="item" data-id="sourcing" data-eid="w180">
+      <button class="tick" type="button" aria-label="Mark done" data-eid="w181" data-noedit>✓</button>
+      <div class="body" data-eid="w182">
+        <div class="step" data-eid="w183" data-noedit>Step 9</div>
+        <div class="title" data-eid="w184">Sourcing</div>
+        <div class="inside" data-eid="w185"><b>Inside:</b> US · Worldwide · Germany</div>
+        <a class="open" href="sourcing/" data-eid="w186">Open</a><span class="opened" data-eid="w187" data-noedit></span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="alldone" id="allDone" data-eid="w190">✓ All done</div>
+
+  <div class="footer" data-eid="w191" data-noedit>
+    Your checkmarks are saved on this device.<br>
+    <button class="reset" type="button" id="resetBtn">Reset checklist</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='trtguy_welcome_v1';
+  var $$=function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var st; try{ st=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ st={}; }
+  st.done=st.done||{}; st.opened=st.opened||{};
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+
+  // Carry the contact's details through to the questionnaire so it greets them and prefills.
+  var q=location.search, ql=document.getElementById('qLink');
+  if(q && ql) ql.href='/onboarding/'+q;
+
+  function render(){
+    var items=$$('#list .item'), n=0, nextSet=false;
+    items.forEach(function(it,i){
+      var id=it.getAttribute('data-id'), d=!!st.done[id];
+      it.classList.toggle('done',d);
+      if(d) n++;
+      var isNext = !d && !nextSet; if(isNext) nextSet=true;
+      it.classList.toggle('next', isNext);
+      var s=it.querySelector('.step'); if(s) s.textContent = (isNext ? 'Up next · ' : '') + 'Step '+(i+1);
+      var o=it.querySelector('.opened'); if(o) o.textContent = (!d && st.opened[id]) ? 'Opened — tick it off when you’re done' : '';
+      var t=it.querySelector('.tick'); if(t) t.setAttribute('aria-label', d ? 'Mark not done' : 'Mark done');
+    });
+    var pct = items.length ? Math.round(n/items.length*100) : 0;
+    document.getElementById('bar').style.width=pct+'%';
+    document.getElementById('barLabel').textContent = n+' of '+items.length+' done';
+    document.getElementById('allDone').classList.toggle('show', items.length>0 && n===items.length);
+  }
+
+  document.getElementById('list').addEventListener('click', function(e){
+    if(document.body.classList.contains('jv-editing')) return;
+    var it=e.target.closest('.item'); if(!it) return;
+    var id=it.getAttribute('data-id');
+    if(e.target.closest('.tick')){ st.done[id]=!st.done[id]; save(); render(); }
+    else if(e.target.closest('.open')){ st.opened[id]=1; save(); setTimeout(render,50); }
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(!confirm('Clear all your checkmarks?')) return;
+    st={done:{},opened:{}}; save(); render();
+  });
+  render();
+  window.addEventListener('load', function(){ setTimeout(render, 600); });
+  window.addEventListener('pageshow', function(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'{}'); st.done=s.done||{}; st.opened=s.opened||{}; }catch(e){} render(); });
+})();
+</script>
+
+<!-- Inline editor (add ?edit=1): edit the headline, intro, titles and "Inside" lines. -->
+<script>window.JV_EDITOR={ site:"td-welcome-checklist", page:1, noAuth:true, api:"https://jv-dashboard-chi.vercel.app/api/content" };</script>
+<script src="/editor.js?v=4"></script>
+</body>
+</html>

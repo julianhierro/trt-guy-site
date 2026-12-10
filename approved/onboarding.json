@@ -1,8 +1,8 @@
 {
  "page": "onboarding/index.html",
- "sha256": "157b8dd7651b1b70ef0199346e5c19b38c9a1e34a6e5fc818cc49df642c493fc",
- "approved_at": "2026-10-15T16:46:27",
- "approved_for": "he asked: an untouched 1-10 slider submits as its starting value (5) instead of blank — script only, no question changes",
+ "sha256": "0b894c701231afa03906498021b58c91bddaaf8790a67db732f2d0c531934143",
+ "approved_at": "2026-12-10T17:40:27",
+ "approved_for": "he asked (2026-12-10): add questions on caffeine/nicotine/drug intake, midday naps vs energetic, acne, family male pattern baldness; and split the form into one section per screen, each section saved on the device",
  "questions": [
   [
    "name",
@@ -109,6 +109,10 @@
    "What dietary health or performance supplements are you taking, dosage, and when?"
   ],
   [
+   "stimulants",
+   "How much caffeine, nicotine or any other drugs do you take?"
+  ],
+  [
    "peds_now",
    "If currently using PEDS, what are you using (compound and dosage) and how long have you been on this for?"
   ],
@@ -135,6 +139,14 @@
   [
    "family_hx",
    "Do you have a family history of Cardiovascular or Kidney Disease, Diabetes, or Cancer? Any other condition that should be known of currently?"
+  ],
+  [
+   "acne",
+   "Did you ever suffer from acne?"
+  ],
+  [
+   "baldness",
+   "Is your family prone to male pattern baldness?"
   ],
   [
    "years_lifting",
@@ -199,6 +211,10 @@
   [
    "fatigue",
    "Do you feel fatigued during the day?"
+  ],
+  [
+   "naps",
+   "Do you like to take naps in the middle of the day, or are you awake and energetic most of the day?"
   ],
   [
    "ed_history",
