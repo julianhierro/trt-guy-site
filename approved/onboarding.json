@@ -1,8 +1,8 @@
 {
  "page": "onboarding/index.html",
- "sha256": "0b894c701231afa03906498021b58c91bddaaf8790a67db732f2d0c531934143",
- "approved_at": "2026-12-10T17:40:27",
- "approved_for": "he asked (2026-12-10): add questions on caffeine/nicotine/drug intake, midday naps vs energetic, acne, family male pattern baldness; and split the form into one section per screen, each section saved on the device",
+ "sha256": "66187f582fb73326a313d6289db81c2b76de8f64c8f8a034dff46cd22b32dfb9",
+ "approved_at": "2026-12-10T17:45:40",
+ "approved_for": "he asked (2026-12-10): a back button that returns to the onboarding checklist, and after submitting go back to the main checklist (instead of the thanks page)",
  "questions": [
   [
    "name",

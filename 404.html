@@ -894,6 +894,14 @@ function openApp(){
         ? `<a class="tile" href="${esc(link)}" target="_blank" rel="noopener">${inner}<span class="go">↗</span></a>`
         : `<button class="tile" data-k="${k}">${inner}<span class="go">›</span></button>`;
     });
+  // Onboarding checklist: the questionnaire + the program guides, ticked off as he goes.
+  {
+    const ty = ((CLIENT && CLIENT.client_type) || '').toLowerCase();
+    const total = (ty === 'training' || ty === 'nutrition') ? 7 : 9;
+    const nDone = Object.keys((CLIENT && CLIENT.checklist) || {}).filter(k => !(total === 7 && (k === 'peds' || k === 'sourcing'))).length;
+    const sub = nDone >= total ? '✓ All done' : `${Math.min(nDone, total)} of ${total} done`;
+    tiles.unshift(`<a class="tile" href="/welcome/?client=${encodeURIComponent(SLUG)}"><span class="t"><b>Onboarding Checklist</b><span>${esc(sub)}</span></span><span class="go">›</span></a>`);
+  }
   // In-app tracker tiles: Timeline, the training program, each protocol.
   if(trackerOn && devPreview){
     const tk = [];

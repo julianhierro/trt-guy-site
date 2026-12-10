@@ -51,6 +51,16 @@
   .alldone.show{display:block}
   .footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
   .reset{background:none;border:none;color:var(--mut);font:500 12px var(--body);text-decoration:underline;cursor:pointer;margin-top:8px}
+  .who{text-align:center;font-weight:600;margin-top:12px}
+  .who:empty{display:none}
+  .sent{background:rgba(18,153,74,.08);border:1px solid rgba(18,153,74,.35);color:var(--ok);font-weight:600;text-align:center;border-radius:12px;padding:12px;margin-top:14px}
+  .pinbox{background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:18px;margin-top:16px;text-align:center}
+  .pinbox label{display:block;font-weight:600;margin-bottom:10px}
+  .pinrow{display:flex;gap:8px;justify-content:center}
+  .pinrow input{width:120px;padding:11px;border:1px solid var(--line2);border-radius:10px;font:600 20px var(--body);text-align:center;letter-spacing:.3em}
+  .pinrow button{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:0 18px;font:700 16px var(--display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+  .pinerr{color:#e2483a;font-size:13px;font-weight:600;margin-top:8px;min-height:1px}
+  .item[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="/editor.css?v=4">
 </head>
@@ -63,6 +73,13 @@
     <p class="lead" data-eid="w6">The first thing to do is fill out the questionnaire. Then go through all the resources one by one and check them off as you go.</p>
   </header>
 
+  <p class="who" id="who" data-noedit></p>
+  <div class="sent" id="sentMsg" hidden data-noedit>✓ Questionnaire sent</div>
+  <form class="pinbox" id="pinForm" hidden data-noedit>
+    <label for="pinIn">Enter your 4-digit code</label>
+    <div class="pinrow"><input id="pinIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button type="submit">Open</button></div>
+    <div class="pinerr" id="pinErr"></div>
+  </form>
   <div class="progress" data-eid="w7" data-noedit>
     <div class="bar" data-eid="w8"><i id="bar" data-eid="w9"></i></div>
     <div class="bar-label" id="barLabel" data-eid="w10">0 of 9 done</div>
@@ -165,25 +182,68 @@
   <div class="alldone" id="allDone" data-eid="w190">✓ All done</div>
 
   <div class="footer" data-eid="w191" data-noedit>
-    Your checkmarks are saved on this device.<br>
+    <span id="footNote">Your checkmarks are saved on this device.</span><br>
     <button class="reset" type="button" id="resetBtn">Reset checklist</button>
   </div>
 </div>
 
 <script>
 (function(){
-  var KEY='trtguy_welcome_v1';
+  var KEY='trtguy_welcome_v1', WORKER='https://trt-guy-onboarding.julianhierro.workers.dev';
+  var $=function(s){ return document.querySelector(s); };
   var $$=function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var params=new URLSearchParams(location.search);
   var st; try{ st=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ st={}; }
   st.done=st.done||{}; st.opened=st.opened||{};
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
 
-  // Carry the contact's details through to the questionnaire so it greets them and prefills.
-  var q=location.search, ql=document.getElementById('qLink');
-  if(q && ql) ql.href='/onboarding/'+q;
+  /* ---- a client's own checklist: ?client=<slug> (their page code is the same PIN as trt-guy.com/<slug>) ---- */
+  var slug=(params.get('client')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+  try{ if(slug) localStorage.setItem('tg_welcome_client', slug); else slug=localStorage.getItem('tg_welcome_client')||''; }catch(e){}
+  var pin=params.get('pin')||'';
+  try{ if(slug && pin) localStorage.setItem('tgc-pin:'+slug, pin); if(slug && !pin) pin=localStorage.getItem('tgc-pin:'+slug)||''; }catch(e){}
+
+  function api(set){
+    return fetch(WORKER+'/client-log', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ slug:slug, pin:pin, action:'checklist', set:set||{} }) })
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'error'); return j; }); });
+  }
+  function fromServer(j){
+    var d={}; Object.keys(j.done||{}).forEach(function(k){ d[k]=true; }); st.done=d; save();
+    // PED steps only for clients on PEDs (same rule as the PED-only resources on their page)
+    var t=(j.client_type||'').toLowerCase(), noPed=(t==='training'||t==='nutrition');
+    ['peds','sourcing'].forEach(function(id){ var it=$('#list .item[data-id="'+id+'"]'); if(it) it.hidden=noPed; });
+    if(j.first) $('#who').textContent=j.first+'’s checklist';
+    $('#footNote').textContent='Your checkmarks are saved to your account.';
+    render();
+  }
+  function connect(){
+    // First load on this device: send up anything ticked here before, then take the account's list.
+    var up={}; Object.keys(st.done).forEach(function(k){ if(st.done[k]) up[k]=true; });
+    return api(up).then(fromServer);
+  }
+  function askPin(msg){
+    $('#pinForm').hidden=false; $('#pinErr').textContent=msg||'';
+    $('#pinIn').focus();
+  }
+  if(slug){
+    $('#pinForm').addEventListener('submit', function(e){
+      e.preventDefault(); pin=$('#pinIn').value.trim();
+      api({}).then(function(j){ try{ localStorage.setItem('tgc-pin:'+slug, pin); }catch(x){} $('#pinForm').hidden=true; fromServer(j); return connect(); })
+        .catch(function(err){ askPin(err.message); });
+    });
+    if(pin) connect().catch(function(err){ askPin(/match/.test(err.message)?'':err.message); });
+    else askPin();
+  }
+
+  // Carry the contact's details (and the client) through to the questionnaire.
+  var ql=document.getElementById('qLink');
+  if(ql){ var qp=new URLSearchParams(location.search); qp.delete('sent'); qp.delete('pin'); if(slug) qp.set('client', slug);
+    var qs=qp.toString(); ql.href='/onboarding/'+(qs?'?'+qs:''); }
+  if(params.get('sent')){ $('#sentMsg').hidden=false; st.done.questionnaire=true; save(); if(slug && pin) api({questionnaire:true}).catch(function(){}); }
 
   function render(){
-    var items=$$('#list .item'), n=0, nextSet=false;
+    var items=$$('#list .item').filter(function(it){ return !it.hidden; }), n=0, nextSet=false;
     items.forEach(function(it,i){
       var id=it.getAttribute('data-id'), d=!!st.done[id];
       it.classList.toggle('done',d);
@@ -204,16 +264,26 @@
     if(document.body.classList.contains('jv-editing')) return;
     var it=e.target.closest('.item'); if(!it) return;
     var id=it.getAttribute('data-id');
-    if(e.target.closest('.tick')){ st.done[id]=!st.done[id]; save(); render(); }
+    if(e.target.closest('.tick')){
+      st.done[id]=!st.done[id]; save(); render();
+      if(slug && pin){ var o={}; o[id]=!!st.done[id]; api(o).catch(function(){}); }
+    }
     else if(e.target.closest('.open')){ st.opened[id]=1; save(); setTimeout(render,50); }
   });
   document.getElementById('resetBtn').addEventListener('click', function(){
     if(!confirm('Clear all your checkmarks?')) return;
+    var o={}; Object.keys(st.done).forEach(function(k){ o[k]=false; });
     st={done:{},opened:{}}; save(); render();
+    if(slug && pin) api(o).catch(function(){});
   });
   render();
   window.addEventListener('load', function(){ setTimeout(render, 600); });
-  window.addEventListener('pageshow', function(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'{}'); st.done=s.done||{}; st.opened=s.opened||{}; }catch(e){} render(); });
+  // coming back from a guide: pick up the tick it made
+  window.addEventListener('pageshow', function(e){
+    try{ var s=JSON.parse(localStorage.getItem(KEY)||'{}'); st.done=s.done||{}; st.opened=s.opened||{}; }catch(x){}
+    render();
+    if(e.persisted && slug && pin) api({}).then(fromServer).catch(function(){});
+  });
 })();
 </script>
 

@@ -382,7 +382,8 @@ function showStep(i, scroll){
   const last = stepCur===S.length-1;
   $('#submitBtn').style.display = last ? '' : 'none';
   $('#nextBtn').style.display = last ? 'none' : '';
-  $('#backBtn').style.display = stepCur ? '' : 'none';
+  $('#backBtn').style.display = '';
+  $('#backBtn').innerHTML = stepCur ? '&larr; Back' : '&larr; Checklist';
   try{ localStorage.setItem(STEP_KEY, JSON.stringify({cur:stepCur, reached:stepReached})); }catch(e){}
   renderSteps(); growAll(); updateProgress();
   if(scroll) window.scrollTo({top:0, behavior:'smooth'});
@@ -408,7 +409,13 @@ $('#nextBtn').addEventListener('click', async ()=>{
   setTimeout(()=>{ if(m.textContent.indexOf('saved on this device')>-1) m.textContent=''; },4000);
   showStep(stepCur+1, true);
 });
-$('#backBtn').addEventListener('click', ()=>{ saveProgress(); showStep(stepCur-1, true); });
+// The onboarding checklist (trt-guy.com/welcome/) is where this form is opened from.
+function checklistUrl(sent){
+  const p = new URLSearchParams(location.search); p.delete('sent');
+  if(sent) p.set('sent','1');
+  const qs = p.toString(); return '/welcome/' + (qs ? '?' + qs : '');
+}
+$('#backBtn').addEventListener('click', ()=>{ saveProgress(); if(stepCur===0){ location.href = checklistUrl(false); return; } showStep(stepCur-1, true); });
 document.body.classList.add('stepped');
 showStep(stepCur, false);
 setTimeout(renderSteps, 1300); // section titles can change once the editor applies published copy
@@ -464,7 +471,8 @@ form.addEventListener('submit', async e=>{
     btn.textContent='Sent ✓';
     try{ localStorage.removeItem(STORE); localStorage.removeItem(STEP_KEY); }catch(e){}
     await fdbClear();
-    location.href = './thanks/';
+    try{ const k='trtguy_welcome_v1', w=JSON.parse(localStorage.getItem(k)||'{}'); w.done=w.done||{}; w.done.questionnaire=true; localStorage.setItem(k, JSON.stringify(w)); }catch(e){}
+    location.href = checklistUrl(true);
   }catch(e){
     clearInterval(tick);
     btn.disabled=false; btn.textContent='Submit onboarding questionnaire';

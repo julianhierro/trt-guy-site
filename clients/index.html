@@ -1283,6 +1283,30 @@ function drawBody(){
       } catch(e){ alert('Could not change the code: ' + e.message); }
     };
 
+    // Onboarding checklist progress (trt-guy.com/welcome/?client=<slug>), read-only.
+    {
+      const STEPS = [['questionnaire','Onboarding Questionnaire'],['check-in','Check In Requirements'],['nutrition','Nutrition & Activity'],
+        ['peds','PEDs — Getting Started & FAQs'],['recovery','Recovery'],['ideal-client','How To Be An Ideal Client'],
+        ['bloodwork','Blood Work & Health'],['training','Training FAQs'],['sourcing','Sourcing']];
+      const ty = normType(c.client_type), noPed = (ty === 'training' || ty === 'nutrition');
+      const steps = STEPS.filter(x => !(noPed && (x[0] === 'peds' || x[0] === 'sourcing')));
+      const done = c.checklist || {};
+      // the checklist page stores the guide steps under these ids
+      const idOf = { 'check-in':'checkin', 'ideal-client':'ideal' };
+      const when = k => done[idOf[k] || k];
+      const n = steps.filter(x => when(x[0])).length;
+      const box = document.createElement('div');
+      box.style.cssText = 'margin-top:22px;padding-top:18px;border-top:1px solid var(--line, rgba(255,255,255,.1))';
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+          <div><div class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)">Onboarding checklist</div>
+          <div class="hint">${n} of ${steps.length} done</div></div>
+          <button class="btn sm" id="btnCopyChecklist">Copy checklist link</button></div>
+        ${steps.map(x => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13.5px">
+          <span>${when(x[0]) ? '✓' : '○'} ${esc(x[1])}</span><span class="hint">${when(x[0]) ? fmtDate(String(when(x[0])).slice(0,10)) : ''}</span></div>`).join('')}`;
+      b.appendChild(box);
+      box.querySelector('#btnCopyChecklist').onclick = () => copyText(`${SITE}/welcome/?client=${encodeURIComponent(c.slug)}\nAccess code: ${c.pin || ''}`);
+    }
+
   } else if(TAB === 'plan'){
     const ph = c.phase || {};
     const past = Array.isArray(ph.past) ? ph.past : [];

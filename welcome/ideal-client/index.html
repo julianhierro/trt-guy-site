@@ -158,7 +158,16 @@
   function paint(){ var d=!!load().done[ID];
     btn.classList.toggle('is', d); btn.textContent = d ? '✓ Done' : '✓ Mark as done';
     sub.textContent = d ? 'Ticked off on your checklist. Tap again to undo.' : 'Ticks it off on your checklist.'; }
-  btn.addEventListener('click', function(){ var s=load(); s.done[ID]=!s.done[ID]; save(s); paint(); });
+  btn.addEventListener('click', function(){
+    var s=load(); s.done[ID]=!s.done[ID]; save(s); paint();
+    // a client's checklist (opened from trt-guy.com/welcome/?client=<slug>) is saved to their account too
+    try{
+      var slug=localStorage.getItem('tg_welcome_client'), pin=slug && localStorage.getItem('tgc-pin:'+slug);
+      if(slug && pin){ var set={}; set[ID]=!!s.done[ID];
+        fetch('https://trt-guy-onboarding.julianhierro.workers.dev/client-log', { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ slug:slug, pin:pin, action:'checklist', set:set }), keepalive:true }).catch(function(){}); }
+    }catch(e){}
+  });
   paint();
 
   // mobile "jump to" menu, built from the same headings as the side table of contents
